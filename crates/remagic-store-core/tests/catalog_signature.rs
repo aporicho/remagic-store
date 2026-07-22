@@ -61,10 +61,10 @@ fn expired_catalog_is_rejected_after_signature_verification() {
 fn signed_catalog_revision_cannot_move_behind_the_persisted_floor() {
     let keys: TrustedKeysV1 = serde_json::from_slice(KEYS).unwrap();
     assert_eq!(
-        VerifiedCatalogV1::verify_with_floor(CATALOG, SIGNATURE, &keys, 1_800_000_000, 5,),
+        VerifiedCatalogV1::verify_with_floor(CATALOG, SIGNATURE, &keys, 1_800_000_000, 6,),
         Err(SignatureError::CatalogRevisionRollback {
-            found: 4,
-            minimum: 5,
+            found: 5,
+            minimum: 6,
         })
     );
 }
