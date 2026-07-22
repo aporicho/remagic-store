@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "revision": 4,
+  "generated_at_unix": 1784711744,
+  "expires_at_unix": 1816246198,
+  "publisher": {
+    "id": "remagic",
+    "name": "ReMagic",
+    "homepage": "https://github.com/aporicho/remagic",
+    "key_id": "remagic-store-2026-01"
+  },
+  "applications": [
+    {
+      "id": "magicpaper",
+      "package": "magicpaper",
+      "name": "MagicPaper",
+      "summary": "手写 AI 魔法纸",
+      "version": "0.7.0",
+      "repository": "https://github.com/aporicho/magicpaper",
+      "supported_devices": ["paper_pro", "paper_pro_move"],
+      "supported_os": [],
+      "required_remagic_api": 2,
+      "permissions": [
+        "display",
+        "pen",
+        "touch",
+        "outbound_network",
+        "background_scheduling",
+        "write_app_data"
+      ],
+      "data_retention": {
+        "default_uninstall": "keep_data",
+        "purge_available": true
+      },
+      "requires_configuration": true,
+      "artifacts": [
+        {
+          "target": "universal_aarch64",
+          "url": "https://github.com/aporicho/magicpaper/releases/download/v0.7.0/magicpaper-0.7.0-universal_aarch64.tar.gz",
+          "sha256": "4b14e10f980162ef0e4cce650c59d97e500d0fe064a7bdc1504dab871c5a2310",
+          "size_bytes": 43326209
+        }
+      ]
+    },
+    {
+      "id": "koreader",
+      "package": "koreader-for-remagic",
+      "name": "KOReader",
+      "summary": "为 ReMagic 适配的独立电子书阅读器",
+      "version": "2026.3.0-remagic.3",
+      "repository": "https://github.com/aporicho/koreader-for-remagic",
+      "supported_devices": ["paper_pro", "paper_pro_move"],
+      "supported_os": [],
+      "required_remagic_api": 2,
+      "permissions": [
+        "display",
+        "touch",
+        "read_books",
+        "write_app_data"
+      ],
+      "data_retention": {
+        "default_uninstall": "keep_data",
+        "purge_available": true
+      },
+      "requires_configuration": false,
+      "artifacts": [
+        {
+          "target": "universal_aarch64",
+          "url": "https://github.com/aporicho/koreader-for-remagic/releases/download/v2026.3.0-remagic.3/koreader-2026.3.0-remagic.3-universal-aarch64.tar.gz",
+          "sha256": "8fcc95bd3634cb8b72250d69b1cd95c441a385e46ac5dcc180f7a8f6ed46e81a",
+          "size_bytes": 62918669
+        }
+      ]
+    }
+  ]
+}

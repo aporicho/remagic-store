@@ -1,0 +1,177 @@
+use crate::{control, repository::CatalogRepository};
+use remagic_store_core::{
+    DeviceContextV1, DeviceKindV1, StoreScreenV1, StoreStateV1, StoreUiV1, TrustedKeysV1,
+    VerifiedCatalogV1,
+};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+pub(crate) enum Command {
+    Demo(DeviceKindV1),
+    Verify(PathBuf, PathBuf, PathBuf),
+    Catalog(DeviceContextV1),
+    Install {
+        app_id: String,
+        device: DeviceContextV1,
+        upgrade: bool,
+    },
+    Uninstall {
+        app_id: String,
+        purge: bool,
+    },
+    Rollback {
+        app_id: String,
+        version: Option<String>,
+    },
+}
+
+impl Command {
+    pub(crate) fn parse(arguments: Vec<String>) -> Result<Self, String> {
+        match arguments.first().map(String::as_str) {
+            None | Some("demo") if arguments.len() <= 2 => Ok(Self::Demo(parse_device(
+                arguments
+                    .get(1)
+                    .map(String::as_str)
+                    .unwrap_or("paper_pro_move"),
+            )?)),
+            Some("verify") if arguments.len() == 4 => Ok(Self::Verify(
+                arguments[1].clone().into(),
+                arguments[2].clone().into(),
+                arguments[3].clone().into(),
+            )),
+            Some("catalog") if arguments.len() == 3 => {
+                Ok(Self::Catalog(device_context(&arguments[1], &arguments[2])?))
+            }
+            Some("install" | "upgrade") if arguments.len() == 4 => Ok(Self::Install {
+                app_id: arguments[1].clone(),
+                device: device_context(&arguments[2], &arguments[3])?,
+                upgrade: arguments[0] == "upgrade",
+            }),
+            Some("uninstall") if (2..=3).contains(&arguments.len()) => Ok(Self::Uninstall {
+                app_id: arguments[1].clone(),
+                purge: arguments.get(2).is_some_and(|value| value == "--purge"),
+            }),
+            Some("rollback") if (2..=3).contains(&arguments.len()) => Ok(Self::Rollback {
+                app_id: arguments[1].clone(),
+                version: arguments.get(2).cloned(),
+            }),
+            _ => Err(usage().into()),
+        }
+    }
+}
+
+pub(crate) fn run(command: Command) -> Result<(), Box<dyn std::error::Error>> {
+    match command {
+        Command::Demo(device) => demo(device),
+        Command::Verify(catalog, signature, keys) => verify(&catalog, &signature, &keys),
+        Command::Catalog(device) => {
+            let catalog = CatalogRepository::from_environment().load()?;
+            let state = StoreStateV1::reconcile(&catalog, &device, &[])?;
+            println!("{}", serde_json::to_string_pretty(&state)?);
+            Ok(())
+        }
+        Command::Install {
+            app_id,
+            device,
+            upgrade,
+        } => {
+            let repository = CatalogRepository::from_environment();
+            let selected = repository.select(&app_id, &device)?;
+            let bundle = repository.download(&selected)?;
+            let output = control::install(&bundle, upgrade.then_some(app_id.as_str()))?;
+            println!("{output}");
+            Ok(())
+        }
+        Command::Uninstall { app_id, purge } => {
+            println!("{}", control::uninstall(&app_id, purge)?);
+            Ok(())
+        }
+        Command::Rollback { app_id, version } => {
+            println!("{}", control::rollback(&app_id, version.as_deref())?);
+            Ok(())
+        }
+    }
+}
+
+fn demo(device: DeviceKindV1) -> Result<(), Box<dyn std::error::Error>> {
+    const CATALOG: &[u8] = include_bytes!("../../../catalog/catalog-v1.json");
+    const SIGNATURE: &[u8] = include_bytes!("../../../catalog/catalog-v1.sig.json");
+    const KEYS: &[u8] = include_bytes!("../../../catalog/trusted-keys.json");
+    let keys: TrustedKeysV1 = serde_json::from_slice(KEYS)?;
+    let verified = VerifiedCatalogV1::verify(CATALOG, SIGNATURE, &keys, unix_now())?;
+    let context = DeviceContextV1 {
+        device,
+        os_version: "3.27.0.0".into(),
+        remagic_api: 2,
+    };
+    let state = StoreStateV1::reconcile(&verified.catalog, &context, &[])?;
+    let page = StoreUiV1::build(&state, StoreScreenV1::Catalog)?;
+    println!("{}", StoreUiV1::render_text(&page));
+    Ok(())
+}
+
+fn verify(
+    catalog_path: &Path,
+    signature_path: &Path,
+    keys_path: &Path,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let catalog = fs::read(catalog_path)?;
+    let signature = fs::read(signature_path)?;
+    let keys: TrustedKeysV1 = serde_json::from_slice(&fs::read(keys_path)?)?;
+    let verified = VerifiedCatalogV1::verify(&catalog, &signature, &keys, unix_now())?;
+    println!(
+        "verified catalog revision {} with {} ({})",
+        verified.catalog.revision, verified.key_id, verified.digest
+    );
+    Ok(())
+}
+
+fn device_context(product: &str, os_version: &str) -> Result<DeviceContextV1, String> {
+    if os_version.trim().is_empty() {
+        return Err("OS version is empty".into());
+    }
+    Ok(DeviceContextV1 {
+        device: parse_device(product)?,
+        os_version: os_version.into(),
+        remagic_api: 2,
+    })
+}
+
+fn parse_device(value: &str) -> Result<DeviceKindV1, String> {
+    match value {
+        "paper_pro" | "ferrari" => Ok(DeviceKindV1::PaperPro),
+        "paper_pro_move" | "chiappa" => Ok(DeviceKindV1::PaperProMove),
+        other => Err(format!("unsupported device: {other}")),
+    }
+}
+
+fn unix_now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_secs())
+        .unwrap_or(0)
+}
+
+fn usage() -> &'static str {
+    "usage: remagic-store [demo [DEVICE] | verify CATALOG SIGNATURE KEYS | catalog DEVICE OS | install APP DEVICE OS | upgrade APP DEVICE OS | uninstall APP [--purge] | rollback APP [VERSION]]"
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn command_parser_keeps_display_and_package_names_separate() {
+        let Command::Install { app_id, .. } = Command::parse(vec![
+            "install".into(),
+            "koreader".into(),
+            "paper_pro".into(),
+            "3.27.0.0".into(),
+        ])
+        .unwrap() else {
+            panic!("wrong command");
+        };
+        assert_eq!(app_id, "koreader");
+    }
+}

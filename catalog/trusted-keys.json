@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "keys": [
+    {
+      "key_id": "remagic-store-2026-01",
+      "algorithm": "ed25519",
+      "public_key": "qpvEdxajdjy0PG9kbPlRdWCWj9hQzYdWt25LDW8RKaY="
+    }
+  ]
+}
