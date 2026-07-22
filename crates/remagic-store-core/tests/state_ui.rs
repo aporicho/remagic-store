@@ -57,7 +57,7 @@ fn reconciliation_distinguishes_update_configuration_and_installed() {
         &device,
         &[InstalledAppV1 {
             id: magicpaper.clone(),
-            version: Version::parse("0.7.0").unwrap(),
+            version: Version::parse("0.7.1").unwrap(),
             configuration: ConfigurationStateV1::Required,
         }],
     )
