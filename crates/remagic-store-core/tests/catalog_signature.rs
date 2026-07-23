@@ -61,10 +61,10 @@ fn expired_catalog_is_rejected_after_signature_verification() {
 fn signed_catalog_revision_cannot_move_behind_the_persisted_floor() {
     let keys: TrustedKeysV1 = serde_json::from_slice(KEYS).unwrap();
     assert_eq!(
-        VerifiedCatalogV1::verify_with_floor(CATALOG, SIGNATURE, &keys, 1_800_000_000, 7,),
+        VerifiedCatalogV1::verify_with_floor(CATALOG, SIGNATURE, &keys, 1_800_000_000, 8,),
         Err(SignatureError::CatalogRevisionRollback {
-            found: 6,
-            minimum: 7,
+            found: 7,
+            minimum: 8,
         })
     );
 }
@@ -84,7 +84,7 @@ fn universal_artifacts_cover_paper_pro_and_move() {
         let context = DeviceContextV1 {
             device,
             os_version: "3.27.0.0".into(),
-            remagic_api: 2,
+            remagic_api: 3,
         };
         for application in &catalog.applications {
             let report = CompatibilityReportV1::evaluate(application, &context);

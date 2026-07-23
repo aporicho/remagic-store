@@ -15,7 +15,7 @@ fn fixture() -> (remagic_store_core::CatalogV1, DeviceContextV1) {
     let device = DeviceContextV1 {
         device: DeviceKindV1::PaperProMove,
         os_version: "3.27.0.0".into(),
-        remagic_api: 2,
+        remagic_api: 3,
     };
     (verified.catalog, device)
 }
@@ -57,7 +57,7 @@ fn reconciliation_distinguishes_update_configuration_and_installed() {
         &device,
         &[InstalledAppV1 {
             id: magicpaper.clone(),
-            version: Version::parse("0.7.1").unwrap(),
+            version: Version::parse("0.8.0").unwrap(),
             configuration: ConfigurationStateV1::Required,
         }],
     )
