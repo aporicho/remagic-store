@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 12,
-  "generated_at_unix": 1784802177,
-  "expires_at_unix": 1816338177,
+  "revision": 13,
+  "generated_at_unix": 1784808027,
+  "expires_at_unix": 1816344027,
   "publisher": {
     "id": "remagic",
     "name": "ReMagic",
@@ -47,7 +47,7 @@
       "package": "koreader-for-remagic",
       "name": "KOReader",
       "summary": "为 ReMagic 适配的独立电子书阅读器",
-      "version": "2026.3.0-remagic.6",
+      "version": "2026.3.0-remagic.7",
       "repository": "https://github.com/aporicho/koreader-for-remagic",
       "supported_devices": ["paper_pro", "paper_pro_move"],
       "supported_os": [],
@@ -66,9 +66,9 @@
       "artifacts": [
         {
           "target": "universal_aarch64",
-          "url": "https://github.com/aporicho/koreader-for-remagic/releases/download/v2026.3.0-remagic.6/koreader-2026.3.0-remagic.6-universal-aarch64.tar.gz",
-          "sha256": "33a38d55ff89b911390077e7f3bd8d0e76befc19c15f3b4761f5a51980175aae",
-          "size_bytes": 62928471
+          "url": "https://github.com/aporicho/koreader-for-remagic/releases/download/v2026.3.0-remagic.7/koreader-2026.3.0-remagic.7-universal-aarch64.tar.gz",
+          "sha256": "0fba65096dbcbf44388d1c3a920d1d5312426aa5022a6a5c402ff7b6816f1b94",
+          "size_bytes": 62931280
         }
       ]
     },

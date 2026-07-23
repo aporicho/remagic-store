@@ -49,6 +49,21 @@ fn reconciliation_distinguishes_update_configuration_and_installed() {
     ));
     assert!(matches!(
         update_state.app(&koreader).unwrap().status,
+        AppStatusV1::UpdateAvailable { .. }
+    ));
+
+    let current_state = StoreStateV1::reconcile(
+        &catalog,
+        &device,
+        &[InstalledAppV1 {
+            id: koreader.clone(),
+            version: Version::parse("2026.3.0-remagic.7").unwrap(),
+            configuration: ConfigurationStateV1::NotRequired,
+        }],
+    )
+    .unwrap();
+    assert!(matches!(
+        current_state.app(&koreader).unwrap().status,
         AppStatusV1::Installed { .. }
     ));
 
