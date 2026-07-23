@@ -5,10 +5,11 @@ use std::fmt;
 use thiserror::Error;
 
 pub const CATALOG_SCHEMA_V1: u32 = 1;
-pub const FIRST_PARTY_APP_IDS: [&str; 2] = ["magicpaper", "koreader"];
-pub const FIRST_PARTY_PACKAGES: [(&str, &str); 2] = [
+pub const FIRST_PARTY_APP_IDS: [&str; 3] = ["magicpaper", "koreader", "upload"];
+pub const FIRST_PARTY_PACKAGES: [(&str, &str); 3] = [
     ("magicpaper", "magicpaper"),
     ("koreader", "koreader-for-remagic"),
+    ("upload", "remagic-upload"),
 ];
 
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize, Deserialize)]
@@ -105,8 +106,11 @@ pub enum PermissionV1 {
     Pen,
     Touch,
     OutboundNetwork,
+    InboundNetwork,
     BackgroundScheduling,
     ReadBooks,
+    WriteBooks,
+    WriteWallpapers,
     WriteAppData,
 }
 

@@ -13,7 +13,7 @@ fn verified() -> VerifiedCatalogV1 {
 }
 
 #[test]
-fn signed_fixture_contains_only_the_two_first_party_apps() {
+fn signed_fixture_contains_exactly_the_first_party_apps() {
     let verified = verified();
     let ids: Vec<_> = verified
         .catalog
@@ -30,6 +30,15 @@ fn signed_fixture_contains_only_the_two_first_party_apps() {
         .unwrap();
     assert_eq!(koreader.name, "KOReader");
     assert_eq!(koreader.package, "koreader-for-remagic");
+    let upload = verified
+        .catalog
+        .applications
+        .iter()
+        .find(|application| application.id.as_str() == "upload")
+        .unwrap();
+    assert_eq!(upload.name, "文件上传");
+    assert_eq!(upload.package, "remagic-upload");
+    assert_eq!(upload.required_remagic_api, 4);
     assert_eq!(verified.key_id, "remagic-store-2026-01");
 }
 
@@ -61,10 +70,10 @@ fn expired_catalog_is_rejected_after_signature_verification() {
 fn signed_catalog_revision_cannot_move_behind_the_persisted_floor() {
     let keys: TrustedKeysV1 = serde_json::from_slice(KEYS).unwrap();
     assert_eq!(
-        VerifiedCatalogV1::verify_with_floor(CATALOG, SIGNATURE, &keys, 1_800_000_000, 8,),
+        VerifiedCatalogV1::verify_with_floor(CATALOG, SIGNATURE, &keys, 1_800_000_000, 9,),
         Err(SignatureError::CatalogRevisionRollback {
-            found: 7,
-            minimum: 8,
+            found: 8,
+            minimum: 9,
         })
     );
 }
@@ -84,7 +93,7 @@ fn universal_artifacts_cover_paper_pro_and_move() {
         let context = DeviceContextV1 {
             device,
             os_version: "3.27.0.0".into(),
-            remagic_api: 3,
+            remagic_api: 4,
         };
         for application in &catalog.applications {
             let report = CompatibilityReportV1::evaluate(application, &context);

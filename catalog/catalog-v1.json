@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 7,
-  "generated_at_unix": 1784724106,
-  "expires_at_unix": 1816260106,
+  "revision": 8,
+  "generated_at_unix": 1784778454,
+  "expires_at_unix": 1816314454,
   "publisher": {
     "id": "remagic",
     "name": "ReMagic",
@@ -69,6 +69,38 @@
           "url": "https://github.com/aporicho/koreader-for-remagic/releases/download/v2026.3.0-remagic.4/koreader-2026.3.0-remagic.4-universal-aarch64.tar.gz",
           "sha256": "865cd425df9c129d727cd6544048fb79f9732389ce940b9f4bd84a7391f43b14",
           "size_bytes": 62927101
+        }
+      ]
+    },
+    {
+      "id": "upload",
+      "package": "remagic-upload",
+      "name": "文件上传",
+      "summary": "从浏览器批量上传书籍和壁纸",
+      "version": "0.1.0",
+      "repository": "https://github.com/aporicho/remagic-upload",
+      "supported_devices": ["paper_pro", "paper_pro_move"],
+      "supported_os": [],
+      "required_remagic_api": 4,
+      "permissions": [
+        "display",
+        "touch",
+        "inbound_network",
+        "write_books",
+        "write_wallpapers",
+        "write_app_data"
+      ],
+      "data_retention": {
+        "default_uninstall": "keep_data",
+        "purge_available": true
+      },
+      "requires_configuration": false,
+      "artifacts": [
+        {
+          "target": "universal_aarch64",
+          "url": "https://github.com/aporicho/remagic-upload/releases/download/v0.1.0/remagic-upload-0.1.0-universal_aarch64.tar.gz",
+          "sha256": "c60dac308bc6f7ad840beac3552d65a267b556448cf9a63105435514fd7e3edb",
+          "size_bytes": 526734
         }
       ]
     }

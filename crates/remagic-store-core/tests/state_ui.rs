@@ -15,7 +15,7 @@ fn fixture() -> (remagic_store_core::CatalogV1, DeviceContextV1) {
     let device = DeviceContextV1 {
         device: DeviceKindV1::PaperProMove,
         os_version: "3.27.0.0".into(),
-        remagic_api: 3,
+        remagic_api: 4,
     };
     (verified.catalog, device)
 }
@@ -132,7 +132,7 @@ fn progress_may_not_move_backwards() {
 }
 
 #[test]
-fn rendered_store_never_exposes_koreader_internal_package_name() {
+fn rendered_store_never_exposes_internal_package_names() {
     let (catalog, device) = fixture();
     let state = StoreStateV1::reconcile(&catalog, &device, &[]).unwrap();
     let page = StoreUiV1::build(&state, StoreScreenV1::Catalog).unwrap();
@@ -140,4 +140,6 @@ fn rendered_store_never_exposes_koreader_internal_package_name() {
     assert!(rendered.contains("KOReader"));
     assert!(!rendered.contains("KOReader for ReMagic"));
     assert!(!rendered.contains("koreader-for-remagic"));
+    assert!(rendered.contains("文件上传"));
+    assert!(!rendered.contains("remagic-upload"));
 }

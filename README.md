@@ -1,9 +1,10 @@
 # ReMagic Store
 
 ReMagic Store 是 ReMagic 的内置系统应用，设备上显示为“应用商店”。它独立
-版本、可以独立升级，但不能通过普通应用卸载入口删除。v1 商店只收录两个
-第一方应用：MagicPaper 与 KOReader。`koreader-for-remagic` 只作为内部软件包名，
-不会出现在设备的应用卡片、详情页或安装进度中。
+版本、可以独立升级，但不能通过普通应用卸载入口删除。v1 商店只收录三个
+第一方应用：MagicPaper、KOReader 与“文件上传”。`koreader-for-remagic` 和
+`remagic-upload` 只作为内部软件包名，不会出现在设备的应用卡片、详情页或
+安装进度中。
 
 当前仓库交付可构建的 Store CLI、签名 CatalogV1、下载与校验器，以及状态/UI
 模型。QTFB 显示和触摸由 ReMagic Home 负责；Store 只下载经过签名目录选中的
@@ -81,14 +82,14 @@ ReMagic 必须把 Store 注册为 `id=remagic-store`、`kind=system` 的内部�
 4. `ControlEvent::PackageProgress` 的 phase 映射为 `checking`、`downloading`、
    `verifying`、`installing`、`validating`；未知阶段不得伪装成成功。
 5. 安装完成后重新读取 `AppViewV2`。MagicPaper 未配置时显示“需要配置”，
-   KOReader 安装成功后显示“打开”。
+   KOReader 与“文件上传”安装成功后显示“打开”。
 
 核心库从不依据屏幕分辨率猜设备，也没有 Move 专属坐标。设备差异仅存在于
 `DeviceContextV1` 和 ReMagic 的渲染适配器。
 
 ## 安全与发布要求
 
-- 生产目录只允许 `publisher.id=remagic`，且 v1 必须恰好包含两个固定 app id。
+- 生产目录只允许 `publisher.id=remagic`，且 v1 必须恰好包含三个固定 app id。
 - Artifact 必须使用 HTTPS、非零大小和小写 64 位 SHA-256。
 - 目录过期、系统时间早于生效时间、OS/API 不兼容或缺少设备 artifact 时均禁止
   安装。
