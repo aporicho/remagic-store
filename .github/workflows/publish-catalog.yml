@@ -1,0 +1,49 @@
+name: Publish signed Catalog
+
+on:
+  push:
+    tags: ["catalog-r*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check tag and sign exact Catalog bytes
+        env:
+          REMAGIC_STORE_SIGNING_KEY_VALUE: ${{ secrets.REMAGIC_STORE_SIGNING_KEY }}
+        run: |
+          revision=$(python3 -c 'import json; print(json.load(open("catalog/catalog-v1.json"))["revision"])')
+          test "$GITHUB_REF_NAME" = "catalog-r$revision"
+          test -n "$REMAGIC_STORE_SIGNING_KEY_VALUE"
+          umask 077
+          key="$RUNNER_TEMP/remagic-store-signing.pem"
+          printf '%s\n' "$REMAGIC_STORE_SIGNING_KEY_VALUE" > "$key"
+          REMAGIC_STORE_SIGNING_KEY="$key" scripts/sign-catalog.sh
+      - name: Verify Catalog policy and signature
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          scripts/check.sh
+      - name: Publish stable Catalog assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          revision=${GITHUB_REF_NAME#catalog-r}
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
+              --title "ReMagic Catalog revision $revision" --generate-notes
+          fi
+          gh release upload "$GITHUB_REF_NAME" --clobber \
+            catalog/catalog-v1.json catalog/catalog-v1.sig.json catalog/trusted-keys.json
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
