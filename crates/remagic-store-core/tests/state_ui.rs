@@ -140,6 +140,6 @@ fn rendered_store_never_exposes_internal_package_names() {
     assert!(rendered.contains("KOReader"));
     assert!(!rendered.contains("KOReader for ReMagic"));
     assert!(!rendered.contains("koreader-for-remagic"));
-    assert!(rendered.contains("文件上传"));
+    assert!(rendered.contains("文件传输"));
     assert!(!rendered.contains("remagic-upload"));
 }

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 8,
+  "revision": 9,
   "generated_at_unix": 1784778454,
   "expires_at_unix": 1816314454,
   "publisher": {
@@ -75,19 +75,20 @@
     {
       "id": "upload",
       "package": "remagic-upload",
-      "name": "文件上传",
-      "summary": "从浏览器批量上传书籍和壁纸",
-      "version": "0.1.0",
+      "name": "文件传输",
+      "summary": "浏览器上传，并在两台 ReMagic 设备间同步书籍、壁纸和阅读进度",
+      "version": "0.2.0",
       "repository": "https://github.com/aporicho/remagic-upload",
       "supported_devices": ["paper_pro", "paper_pro_move"],
       "supported_os": [],
-      "required_remagic_api": 4,
+      "required_remagic_api": 5,
       "permissions": [
         "display",
         "touch",
-        "inbound_network",
+        "lan_peer_network",
         "write_books",
         "write_wallpapers",
+        "sync_koreader_state",
         "write_app_data"
       ],
       "data_retention": {
@@ -98,9 +99,9 @@
       "artifacts": [
         {
           "target": "universal_aarch64",
-          "url": "https://github.com/aporicho/remagic-upload/releases/download/v0.1.0/remagic-upload-0.1.0-universal_aarch64.tar.gz",
-          "sha256": "c60dac308bc6f7ad840beac3552d65a267b556448cf9a63105435514fd7e3edb",
-          "size_bytes": 526734
+          "url": "https://github.com/aporicho/remagic-upload/releases/download/v0.2.0/remagic-upload-0.2.0-universal_aarch64.tar.gz",
+          "sha256": "812ba135815b59e02b399a382a30134e78ae636b3ee5ae9e4a9c34ca26358d04",
+          "size_bytes": 1654932
         }
       ]
     }

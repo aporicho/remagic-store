@@ -107,10 +107,12 @@ pub enum PermissionV1 {
     Touch,
     OutboundNetwork,
     InboundNetwork,
+    LanPeerNetwork,
     BackgroundScheduling,
     ReadBooks,
     WriteBooks,
     WriteWallpapers,
+    SyncKoreaderState,
     WriteAppData,
 }
 

@@ -36,9 +36,9 @@ fn signed_fixture_contains_exactly_the_first_party_apps() {
         .iter()
         .find(|application| application.id.as_str() == "upload")
         .unwrap();
-    assert_eq!(upload.name, "文件上传");
+    assert_eq!(upload.name, "文件传输");
     assert_eq!(upload.package, "remagic-upload");
-    assert_eq!(upload.required_remagic_api, 4);
+    assert_eq!(upload.required_remagic_api, 5);
     assert_eq!(verified.key_id, "remagic-store-2026-01");
 }
 
@@ -70,10 +70,10 @@ fn expired_catalog_is_rejected_after_signature_verification() {
 fn signed_catalog_revision_cannot_move_behind_the_persisted_floor() {
     let keys: TrustedKeysV1 = serde_json::from_slice(KEYS).unwrap();
     assert_eq!(
-        VerifiedCatalogV1::verify_with_floor(CATALOG, SIGNATURE, &keys, 1_800_000_000, 9,),
+        VerifiedCatalogV1::verify_with_floor(CATALOG, SIGNATURE, &keys, 1_800_000_000, 10,),
         Err(SignatureError::CatalogRevisionRollback {
-            found: 8,
-            minimum: 9,
+            found: 9,
+            minimum: 10,
         })
     );
 }
@@ -93,7 +93,7 @@ fn universal_artifacts_cover_paper_pro_and_move() {
         let context = DeviceContextV1 {
             device,
             os_version: "3.27.0.0".into(),
-            remagic_api: 4,
+            remagic_api: 5,
         };
         for application in &catalog.applications {
             let report = CompatibilityReportV1::evaluate(application, &context);

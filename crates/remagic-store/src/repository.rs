@@ -278,12 +278,12 @@ mod tests {
         );
         let catalog = repository.load().unwrap();
         std::env::remove_var("REMAGIC_STORE_CATALOG_DIR");
-        assert_eq!(catalog.revision, 8);
+        assert_eq!(catalog.revision, 9);
         assert_eq!(
             fs::read_to_string(root.path().join("state/accepted-revision"))
                 .unwrap()
                 .trim(),
-            "8"
+            "9"
         );
     }
 }

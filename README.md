@@ -2,7 +2,7 @@
 
 ReMagic Store 是 ReMagic 的内置系统应用，设备上显示为“应用商店”。它独立
 版本、可以独立升级，但不能通过普通应用卸载入口删除。v1 商店只收录三个
-第一方应用：MagicPaper、KOReader 与“文件上传”。`koreader-for-remagic` 和
+第一方应用：MagicPaper、KOReader 与“文件传输”。`koreader-for-remagic` 和
 `remagic-upload` 只作为内部软件包名，不会出现在设备的应用卡片、详情页或
 安装进度中。
 
@@ -82,7 +82,7 @@ ReMagic 必须把 Store 注册为 `id=remagic-store`、`kind=system` 的内部�
 4. `ControlEvent::PackageProgress` 的 phase 映射为 `checking`、`downloading`、
    `verifying`、`installing`、`validating`；未知阶段不得伪装成成功。
 5. 安装完成后重新读取 `AppViewV2`。MagicPaper 未配置时显示“需要配置”，
-   KOReader 与“文件上传”安装成功后显示“打开”。
+   KOReader 与“文件传输”安装成功后显示“打开”。
 
 核心库从不依据屏幕分辨率猜设备，也没有 Move 专属坐标。设备差异仅存在于
 `DeviceContextV1` 和 ReMagic 的渲染适配器。
