@@ -11,7 +11,7 @@ use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const DEFAULT_CATALOG_BASE: &str =
-    "https://raw.githubusercontent.com/aporicho/remagic-store/main/catalog";
+    "https://github.com/aporicho/remagic-store/releases/latest/download";
 const TRUSTED_KEYS: &[u8] = include_bytes!("../../../catalog/trusted-keys.json");
 
 pub(crate) struct CatalogRepository {
