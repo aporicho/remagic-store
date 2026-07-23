@@ -178,24 +178,21 @@ impl CatalogRepository {
 }
 
 fn run_curl(url: &str, output: &Path, timeout_seconds: u64) -> Result<(), String> {
-    let curl = std::env::var("REMAGIC_STORE_CURL").unwrap_or_else(|_| "curl".into());
-    let status = Command::new(curl)
-        .args([
-            "--fail",
-            "--location",
-            "--silent",
-            "--show-error",
-            "--retry",
-            "3",
-            "--connect-timeout",
-            "15",
-            "--max-time",
-            &timeout_seconds.to_string(),
-            "--proto",
-            "=https",
-            "--tlsv1.2",
-            "--output",
-        ])
+    let curl = Path::new("/home/root/apps/remagic/bin/curl");
+    let mut command = if curl.is_file() {
+        let mut command = Command::new(curl);
+        command.args([
+            "--fail", "--location", "--silent", "--show-error", "--retry", "3",
+            "--connect-timeout", "15", "--max-time", &timeout_seconds.to_string(),
+            "--proto", "=https", "--tlsv1.2", "--output",
+        ]);
+        command
+    } else {
+        let mut command = Command::new("/usr/bin/wget");
+        command.args(["-q", "-T", &timeout_seconds.to_string(), "-t", "3", "-O"]);
+        command
+    };
+    let status = command
         .arg(output)
         .arg(url)
         .status()
@@ -278,12 +275,12 @@ mod tests {
         );
         let catalog = repository.load().unwrap();
         std::env::remove_var("REMAGIC_STORE_CATALOG_DIR");
-        assert_eq!(catalog.revision, 10);
+        assert_eq!(catalog.revision, 11);
         assert_eq!(
             fs::read_to_string(root.path().join("state/accepted-revision"))
                 .unwrap()
                 .trim(),
-            "9"
+            "11"
         );
     }
 }

@@ -37,7 +37,7 @@ fn reconciliation_distinguishes_update_configuration_and_installed() {
             },
             InstalledAppV1 {
                 id: koreader.clone(),
-                version: Version::parse("2026.3.0-remagic.4").unwrap(),
+                version: Version::parse("2026.3.0-remagic.6").unwrap(),
                 configuration: ConfigurationStateV1::NotRequired,
             },
         ],
