@@ -7,6 +7,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+const DEFAULT_REMAGIC_API: u32 = 5;
+
 pub(crate) enum Command {
     Demo(DeviceKindV1),
     Verify(PathBuf, PathBuf, PathBuf),
@@ -40,14 +42,24 @@ impl Command {
                 arguments[2].clone().into(),
                 arguments[3].clone().into(),
             )),
-            Some("catalog") if arguments.len() == 3 => {
-                Ok(Self::Catalog(device_context(&arguments[1], &arguments[2])?))
+            Some("catalog") if (3..=4).contains(&arguments.len()) => {
+                Ok(Self::Catalog(device_context(
+                    &arguments[1],
+                    &arguments[2],
+                    arguments.get(3).map(String::as_str),
+                )?))
             }
-            Some("install" | "upgrade") if arguments.len() == 4 => Ok(Self::Install {
-                app_id: arguments[1].clone(),
-                device: device_context(&arguments[2], &arguments[3])?,
-                upgrade: arguments[0] == "upgrade",
-            }),
+            Some("install" | "upgrade") if (4..=5).contains(&arguments.len()) => {
+                Ok(Self::Install {
+                    app_id: arguments[1].clone(),
+                    device: device_context(
+                        &arguments[2],
+                        &arguments[3],
+                        arguments.get(4).map(String::as_str),
+                    )?,
+                    upgrade: arguments[0] == "upgrade",
+                })
+            }
             Some("uninstall") if (2..=3).contains(&arguments.len()) => Ok(Self::Uninstall {
                 app_id: arguments[1].clone(),
                 purge: arguments.get(2).is_some_and(|value| value == "--purge"),
@@ -103,7 +115,7 @@ fn demo(device: DeviceKindV1) -> Result<(), Box<dyn std::error::Error>> {
     let context = DeviceContextV1 {
         device,
         os_version: "3.27.0.0".into(),
-        remagic_api: 2,
+        remagic_api: current_remagic_api(),
     };
     let state = StoreStateV1::reconcile(&verified.catalog, &context, &[])?;
     let page = StoreUiV1::build(&state, StoreScreenV1::Catalog)?;
@@ -127,14 +139,22 @@ fn verify(
     Ok(())
 }
 
-fn device_context(product: &str, os_version: &str) -> Result<DeviceContextV1, String> {
+fn device_context(
+    product: &str,
+    os_version: &str,
+    api: Option<&str>,
+) -> Result<DeviceContextV1, String> {
     if os_version.trim().is_empty() {
         return Err("OS version is empty".into());
     }
+    let remagic_api = api
+        .map(|value| value.parse::<u32>().map_err(|_| "ReMagic API is invalid"))
+        .transpose()?
+        .unwrap_or_else(current_remagic_api);
     Ok(DeviceContextV1 {
         device: parse_device(product)?,
         os_version: os_version.into(),
-        remagic_api: 2,
+        remagic_api,
     })
 }
 
@@ -154,7 +174,14 @@ fn unix_now() -> u64 {
 }
 
 fn usage() -> &'static str {
-    "usage: remagic-store [demo [DEVICE] | verify CATALOG SIGNATURE KEYS | catalog DEVICE OS | install APP DEVICE OS | upgrade APP DEVICE OS | uninstall APP [--purge] | rollback APP [VERSION]]"
+    "usage: remagic-store [demo [DEVICE] | verify CATALOG SIGNATURE KEYS | catalog DEVICE OS [API] | install APP DEVICE OS [API] | upgrade APP DEVICE OS [API] | uninstall APP [--purge] | rollback APP [VERSION]]"
+}
+
+fn current_remagic_api() -> u32 {
+    std::env::var("REMAGIC_API_VERSION")
+        .ok()
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(DEFAULT_REMAGIC_API)
 }
 
 #[cfg(test)]

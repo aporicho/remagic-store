@@ -29,6 +29,10 @@ cargo run -p remagic-store -- verify \
 Catalog 中的产物 URL、大小和散列必须与对应 GitHub Release 资产逐字节一致；正式
 发布前会重新下载并验证这三项。
 
+发布维护者可运行 `scripts/verify-release-artifacts.sh`，在签署并推送 Catalog 前验证
+三个应用的 GitHub Release 资产确实存在且与目录完全一致。目录中的 API、版本和包名
+应从最终 bundle manifest 生成，不能手工填写。
+
 ## 模块
 
 - `remagic-store-core::catalog`：CatalogV1、第一方策略、artifact 与双设备目标。

@@ -15,7 +15,7 @@ fn fixture() -> (remagic_store_core::CatalogV1, DeviceContextV1) {
     let device = DeviceContextV1 {
         device: DeviceKindV1::PaperProMove,
         os_version: "3.27.0.0".into(),
-        remagic_api: 4,
+        remagic_api: 5,
     };
     (verified.catalog, device)
 }

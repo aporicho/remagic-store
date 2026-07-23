@@ -51,7 +51,7 @@
       "repository": "https://github.com/aporicho/koreader-for-remagic",
       "supported_devices": ["paper_pro", "paper_pro_move"],
       "supported_os": [],
-      "required_remagic_api": 2,
+      "required_remagic_api": 5,
       "permissions": [
         "display",
         "touch",
