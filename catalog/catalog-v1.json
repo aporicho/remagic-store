@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 11,
-  "generated_at_unix": 1784801592,
-  "expires_at_unix": 1816337592,
+  "revision": 12,
+  "generated_at_unix": 1784802177,
+  "expires_at_unix": 1816338177,
   "publisher": {
     "id": "remagic",
     "name": "ReMagic",
@@ -77,7 +77,7 @@
       "package": "remagic-upload",
       "name": "文件传输",
       "summary": "浏览器上传，并在两台 ReMagic 设备间同步书籍、壁纸和阅读进度",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "repository": "https://github.com/aporicho/remagic-upload",
       "supported_devices": ["paper_pro", "paper_pro_move"],
       "supported_os": [],
@@ -99,9 +99,9 @@
       "artifacts": [
         {
           "target": "universal_aarch64",
-          "url": "https://github.com/aporicho/remagic-upload/releases/download/v0.2.0/remagic-upload-0.2.0-universal_aarch64.tar.gz",
-          "sha256": "317c96026a48fb8e0609b168e6fe1580b5f0f1a850588aa1299501946591f97e",
-          "size_bytes": 1655097
+          "url": "https://github.com/aporicho/remagic-upload/releases/download/v0.2.1/remagic-upload-0.2.1-universal_aarch64.tar.gz",
+          "sha256": "252cd2fb855fa1886c49ad87e163b4b02fdf32720ba8d5eb7bddb61caa0bc9b4",
+          "size_bytes": 1654727
         }
       ]
     }

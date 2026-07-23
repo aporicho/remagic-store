@@ -182,9 +182,20 @@ fn run_curl(url: &str, output: &Path, timeout_seconds: u64) -> Result<(), String
     let mut command = if curl.is_file() {
         let mut command = Command::new(curl);
         command.args([
-            "--fail", "--location", "--silent", "--show-error", "--retry", "3",
-            "--connect-timeout", "15", "--max-time", &timeout_seconds.to_string(),
-            "--proto", "=https", "--tlsv1.2", "--output",
+            "--fail",
+            "--location",
+            "--silent",
+            "--show-error",
+            "--retry",
+            "3",
+            "--connect-timeout",
+            "15",
+            "--max-time",
+            &timeout_seconds.to_string(),
+            "--proto",
+            "=https",
+            "--tlsv1.2",
+            "--output",
         ]);
         command
     } else {
@@ -275,12 +286,12 @@ mod tests {
         );
         let catalog = repository.load().unwrap();
         std::env::remove_var("REMAGIC_STORE_CATALOG_DIR");
-        assert_eq!(catalog.revision, 11);
+        assert_eq!(catalog.revision, 12);
         assert_eq!(
             fs::read_to_string(root.path().join("state/accepted-revision"))
                 .unwrap()
                 .trim(),
-            "11"
+            "12"
         );
     }
 }
