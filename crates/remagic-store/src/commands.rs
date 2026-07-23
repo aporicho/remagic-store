@@ -1,7 +1,7 @@
 use crate::{control, repository::CatalogRepository};
 use remagic_store_core::{
-    DeviceContextV1, DeviceKindV1, StoreScreenV1, StoreStateV1, StoreUiV1, TrustedKeysV1,
-    VerifiedCatalogV1,
+    AppIdV1, ConfigurationStateV1, DeviceContextV1, DeviceKindV1, InstalledAppV1, StoreScreenV1,
+    StoreStateV1, StoreUiV1, TrustedKeysV1, VerifiedCatalogV1,
 };
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -79,7 +79,8 @@ pub(crate) fn run(command: Command) -> Result<(), Box<dyn std::error::Error>> {
         Command::Verify(catalog, signature, keys) => verify(&catalog, &signature, &keys),
         Command::Catalog(device) => {
             let catalog = CatalogRepository::from_environment().load()?;
-            let state = StoreStateV1::reconcile(&catalog, &device, &[])?;
+            let installed = installed_apps();
+            let state = StoreStateV1::reconcile(&catalog, &device, &installed)?;
             println!("{}", serde_json::to_string_pretty(&state)?);
             Ok(())
         }
@@ -104,6 +105,35 @@ pub(crate) fn run(command: Command) -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
     }
+}
+
+fn installed_apps() -> Vec<InstalledAppV1> {
+    let root = std::env::var_os("REMAGIC_MANIFEST_ROOT")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("/home/root/.local/share/remagic/apps.d"));
+    let Ok(entries) = fs::read_dir(root) else {
+        return Vec::new();
+    };
+    entries
+        .filter_map(Result::ok)
+        .filter_map(|entry| fs::read_to_string(entry.path()).ok())
+        .filter_map(|text| {
+            let id = manifest_value(&text, "id")?;
+            let version = manifest_value(&text, "version")?;
+            Some(InstalledAppV1 {
+                id: AppIdV1::new(id).ok()?,
+                version: semver::Version::parse(&version).ok()?,
+                configuration: ConfigurationStateV1::NotRequired,
+            })
+        })
+        .collect()
+}
+
+fn manifest_value(text: &str, key: &str) -> Option<String> {
+    text.lines().find_map(|line| {
+        let (name, value) = line.split_once('=')?;
+        (name.trim() == key).then(|| value.trim().trim_matches('"').to_owned())
+    })
 }
 
 fn demo(device: DeviceKindV1) -> Result<(), Box<dyn std::error::Error>> {

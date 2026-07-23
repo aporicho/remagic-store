@@ -10,6 +10,7 @@ description = "ReMagic Store development inspector"
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
+semver.workspace = true
 remagic-store-core = { path = "../remagic-store-core" }
 
 [dev-dependencies]

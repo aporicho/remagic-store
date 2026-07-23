@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 9,
-  "generated_at_unix": 1784778454,
-  "expires_at_unix": 1816314454,
+  "revision": 10,
+  "generated_at_unix": 1784800569,
+  "expires_at_unix": 1816336569,
   "publisher": {
     "id": "remagic",
     "name": "ReMagic",
@@ -37,8 +37,8 @@
         {
           "target": "universal_aarch64",
           "url": "https://github.com/aporicho/magicpaper/releases/download/v0.8.0/magicpaper-0.8.0-universal_aarch64.tar.gz",
-          "sha256": "46974cc460dd4df5a05741f7dd20be8ba92c4b9f6f46460579dd481a1aa76d07",
-          "size_bytes": 43320664
+          "sha256": "cd04388f2ec16f23049b222973a32e796528e7f6d19e0b7340dc658252c0ee51",
+          "size_bytes": 43322844
         }
       ]
     },
@@ -47,7 +47,7 @@
       "package": "koreader-for-remagic",
       "name": "KOReader",
       "summary": "为 ReMagic 适配的独立电子书阅读器",
-      "version": "2026.3.0-remagic.4",
+      "version": "2026.3.0-remagic.5",
       "repository": "https://github.com/aporicho/koreader-for-remagic",
       "supported_devices": ["paper_pro", "paper_pro_move"],
       "supported_os": [],
@@ -66,9 +66,9 @@
       "artifacts": [
         {
           "target": "universal_aarch64",
-          "url": "https://github.com/aporicho/koreader-for-remagic/releases/download/v2026.3.0-remagic.4/koreader-2026.3.0-remagic.4-universal-aarch64.tar.gz",
-          "sha256": "865cd425df9c129d727cd6544048fb79f9732389ce940b9f4bd84a7391f43b14",
-          "size_bytes": 62927101
+          "url": "https://github.com/aporicho/koreader-for-remagic/releases/download/v2026.3.0-remagic.5/koreader-2026.3.0-remagic.5-universal-aarch64.tar.gz",
+          "sha256": "07db5be2ff64eefac790a75e57775a95d924496d7484827c7c5a2b8976511e78",
+          "size_bytes": 62927896
         }
       ]
     },
@@ -100,8 +100,8 @@
         {
           "target": "universal_aarch64",
           "url": "https://github.com/aporicho/remagic-upload/releases/download/v0.2.0/remagic-upload-0.2.0-universal_aarch64.tar.gz",
-          "sha256": "812ba135815b59e02b399a382a30134e78ae636b3ee5ae9e4a9c34ca26358d04",
-          "size_bytes": 1654932
+          "sha256": "317c96026a48fb8e0609b168e6fe1580b5f0f1a850588aa1299501946591f97e",
+          "size_bytes": 1655097
         }
       ]
     }
