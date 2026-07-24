@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 15,
-  "generated_at_unix": 1784882066,
-  "expires_at_unix": 1816418066,
+  "revision": 16,
+  "generated_at_unix": 1784886679,
+  "expires_at_unix": 1816422679,
   "publisher": {
     "id": "remagic",
     "name": "ReMagic",
@@ -15,7 +15,7 @@
       "package": "magicpaper",
       "name": "MagicPaper",
       "summary": "手写 AI 魔法纸",
-      "version": "0.8.1",
+      "version": "0.8.2",
       "repository": "https://github.com/aporicho/magicpaper",
       "supported_devices": ["paper_pro", "paper_pro_move"],
       "supported_os": [],
@@ -36,9 +36,9 @@
       "artifacts": [
         {
           "target": "universal_aarch64",
-          "url": "https://github.com/aporicho/magicpaper/releases/download/v0.8.1/magicpaper-0.8.1-universal_aarch64.tar.gz",
-          "sha256": "d3aa50bc941a7452e96e2b5e22ff1457e900d1ec809eeb308e492b6e1d24d229",
-          "size_bytes": 43326812
+          "url": "https://github.com/aporicho/magicpaper/releases/download/v0.8.2/magicpaper-0.8.2-universal_aarch64.tar.gz",
+          "sha256": "5ed8f3d9138ea8a9e6f607c80f5837ac316774bb4dccda140551876408d15d9e",
+          "size_bytes": 43327942
         }
       ]
     },
