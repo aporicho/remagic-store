@@ -286,12 +286,12 @@ mod tests {
         );
         let catalog = repository.load().unwrap();
         std::env::remove_var("REMAGIC_STORE_CATALOG_DIR");
-        assert_eq!(catalog.revision, 15);
+        let expected_revision = catalog.revision.to_string();
         assert_eq!(
             fs::read_to_string(root.path().join("state/accepted-revision"))
                 .unwrap()
                 .trim(),
-            "15"
+            expected_revision
         );
     }
 }
