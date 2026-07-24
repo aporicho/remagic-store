@@ -15,6 +15,7 @@ fn verified() -> VerifiedCatalogV1 {
 #[test]
 fn signed_fixture_contains_exactly_the_first_party_apps() {
     let verified = verified();
+    assert_eq!(verified.catalog.revision, 18);
     let ids: Vec<_> = verified
         .catalog
         .applications
@@ -30,6 +31,14 @@ fn signed_fixture_contains_exactly_the_first_party_apps() {
         .unwrap();
     assert_eq!(koreader.name, "KOReader");
     assert_eq!(koreader.package, "koreader-for-remagic");
+    let magicpaper = verified
+        .catalog
+        .applications
+        .iter()
+        .find(|application| application.id.as_str() == "magicpaper")
+        .unwrap();
+    assert_eq!(magicpaper.version.to_string(), "0.8.4");
+    assert_eq!(magicpaper.required_remagic_api, 6);
     let upload = verified
         .catalog
         .applications
@@ -112,6 +121,21 @@ fn universal_artifacts_cover_paper_pro_and_move() {
             assert!(report.artifact.is_some());
         }
     }
+}
+
+#[test]
+fn magicpaper_requires_runtime_api_six_exactly() {
+    let catalog = verified().catalog;
+    let magicpaper = catalog
+        .application(&AppIdV1::new("magicpaper").unwrap())
+        .unwrap();
+    let context = |remagic_api| DeviceContextV1 {
+        device: DeviceKindV1::PaperProMove,
+        os_version: "3.27.3.0".into(),
+        remagic_api,
+    };
+    assert!(!CompatibilityReportV1::evaluate(magicpaper, &context(5)).compatible);
+    assert!(CompatibilityReportV1::evaluate(magicpaper, &context(6)).compatible);
 }
 
 #[test]
