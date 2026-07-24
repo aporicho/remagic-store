@@ -2,6 +2,6 @@
   "schema": 1,
   "key_id": "remagic-store-2026-01",
   "algorithm": "ed25519",
-  "catalog_sha256": "a11c52c3eef226880d09102642568131ee4fe36044573fd4527aed2242296f6d",
-  "signature": "BBCMvScGuMQD6IU0D4wGe7vqbPsDDrVo1sPxRph0mEXDuIVsuZS9Qs94zzfDwqTasweMLdJ2LHpRwz+J8qOWDQ=="
+  "catalog_sha256": "275858a86635a7f4a0186f548dcb6483d9ca791e92414bbe28a4d558c3d041f4",
+  "signature": "GMr6RtnLoM7gVJoA1mLYoqueW3G7JrxMptUMDaCu7EUv5V+OrXl6nR+GG+CS6aorwtgRT/pEYoTrE8gXc5PaCg=="
 }
