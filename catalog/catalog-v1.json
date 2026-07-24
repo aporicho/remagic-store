@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 13,
-  "generated_at_unix": 1784808027,
-  "expires_at_unix": 1816344027,
+  "revision": 14,
+  "generated_at_unix": 1784861035,
+  "expires_at_unix": 1816397035,
   "publisher": {
     "id": "remagic",
     "name": "ReMagic",
@@ -47,7 +47,7 @@
       "package": "koreader-for-remagic",
       "name": "KOReader",
       "summary": "为 ReMagic 适配的独立电子书阅读器",
-      "version": "2026.3.0-remagic.7",
+      "version": "2026.3.0-remagic.8",
       "repository": "https://github.com/aporicho/koreader-for-remagic",
       "supported_devices": ["paper_pro", "paper_pro_move"],
       "supported_os": [],
@@ -66,9 +66,9 @@
       "artifacts": [
         {
           "target": "universal_aarch64",
-          "url": "https://github.com/aporicho/koreader-for-remagic/releases/download/v2026.3.0-remagic.7/koreader-2026.3.0-remagic.7-universal-aarch64.tar.gz",
-          "sha256": "0fba65096dbcbf44388d1c3a920d1d5312426aa5022a6a5c402ff7b6816f1b94",
-          "size_bytes": 62931280
+          "url": "https://github.com/aporicho/koreader-for-remagic/releases/download/v2026.3.0-remagic.8/koreader-2026.3.0-remagic.8-universal-aarch64.tar.gz",
+          "sha256": "6ac2d276e4d2241a81a6cb6b98ec0523d7f4b25b7882895371360771f9ae59f8",
+          "size_bytes": 62928963
         }
       ]
     },
@@ -77,7 +77,7 @@
       "package": "remagic-upload",
       "name": "文件传输",
       "summary": "浏览器上传，并在两台 ReMagic 设备间同步书籍、壁纸和阅读进度",
-      "version": "0.2.1",
+      "version": "0.2.4",
       "repository": "https://github.com/aporicho/remagic-upload",
       "supported_devices": ["paper_pro", "paper_pro_move"],
       "supported_os": [],
@@ -99,9 +99,9 @@
       "artifacts": [
         {
           "target": "universal_aarch64",
-          "url": "https://github.com/aporicho/remagic-upload/releases/download/v0.2.1/remagic-upload-0.2.1-universal_aarch64.tar.gz",
-          "sha256": "252cd2fb855fa1886c49ad87e163b4b02fdf32720ba8d5eb7bddb61caa0bc9b4",
-          "size_bytes": 1654727
+          "url": "https://github.com/aporicho/remagic-upload/releases/download/v0.2.4/remagic-upload-0.2.4-universal_aarch64.tar.gz",
+          "sha256": "210e5b02b04c0b37bfc7965aa3729e5a580a0972402b8b0df65e73a4eae0091c",
+          "size_bytes": 1656117
         }
       ]
     }
