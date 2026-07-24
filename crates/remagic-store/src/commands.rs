@@ -7,7 +7,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-const DEFAULT_REMAGIC_API: u32 = 5;
+const DEFAULT_REMAGIC_API: u32 = 6;
 
 pub(crate) enum Command {
     Demo(DeviceKindV1),

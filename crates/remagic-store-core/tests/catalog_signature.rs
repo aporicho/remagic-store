@@ -100,7 +100,7 @@ fn universal_artifacts_cover_paper_pro_and_move() {
         let context = DeviceContextV1 {
             device,
             os_version: "3.27.0.0".into(),
-            remagic_api: 5,
+            remagic_api: 6,
         };
         for application in &catalog.applications {
             let report = CompatibilityReportV1::evaluate(application, &context);

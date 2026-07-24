@@ -25,6 +25,12 @@ pub(crate) struct SelectedArtifact {
     pub artifact: ArtifactV1,
 }
 
+#[derive(Debug, Eq, PartialEq)]
+struct AcceptedCatalogState {
+    revision: u64,
+    digest: Option<String>,
+}
+
 impl CatalogRepository {
     pub(crate) fn from_environment() -> Self {
         Self {
@@ -57,17 +63,32 @@ impl CatalogRepository {
                 })
             })?
         };
+        self.verify_and_publish(&catalog_bytes, &signature_bytes)
+    }
+
+    fn verify_and_publish(
+        &self,
+        catalog_bytes: &[u8],
+        signature_bytes: &[u8],
+    ) -> Result<CatalogV1, String> {
         let keys: TrustedKeysV1 =
             serde_json::from_slice(TRUSTED_KEYS).map_err(|error| error.to_string())?;
+        let accepted = self.accepted_state()?;
         let verified = VerifiedCatalogV1::verify_with_floor(
-            &catalog_bytes,
-            &signature_bytes,
+            catalog_bytes,
+            signature_bytes,
             &keys,
             unix_now(),
-            self.revision_floor()?,
+            accepted.revision,
         )
         .map_err(|error| error.to_string())?;
-        self.publish_cache(&catalog_bytes, &signature_bytes, verified.catalog.revision)?;
+        ensure_digest_continuity(&accepted, verified.catalog.revision, &verified.digest)?;
+        self.publish_cache(
+            catalog_bytes,
+            signature_bytes,
+            verified.catalog.revision,
+            &verified.digest,
+        )?;
         Ok(verified.catalog)
     }
 
@@ -151,11 +172,25 @@ impl CatalogRepository {
         ))
     }
 
-    fn publish_cache(&self, catalog: &[u8], signature: &[u8], revision: u64) -> Result<(), String> {
+    fn publish_cache(
+        &self,
+        catalog: &[u8],
+        signature: &[u8],
+        revision: u64,
+        digest: &str,
+    ) -> Result<(), String> {
         atomic_write(&self.cache_root.join("catalog-v1.json"), catalog, 0o600)?;
         atomic_write(
             &self.cache_root.join("catalog-v1.sig.json"),
             signature,
+            0o600,
+        )?;
+        // Persist the digest first. A power loss between these two atomic
+        // writes fails closed for the old revision, while the newer signed
+        // revision can still complete the state transition on the next run.
+        atomic_write(
+            &self.state_root.join("accepted-digest"),
+            format!("{digest}\n").as_bytes(),
             0o600,
         )?;
         atomic_write(
@@ -165,16 +200,49 @@ impl CatalogRepository {
         )
     }
 
-    fn revision_floor(&self) -> Result<u64, String> {
-        match fs::read_to_string(self.state_root.join("accepted-revision")) {
+    fn accepted_state(&self) -> Result<AcceptedCatalogState, String> {
+        let revision = match fs::read_to_string(self.state_root.join("accepted-revision")) {
             Ok(value) => value
                 .trim()
                 .parse::<u64>()
                 .map_err(|_| "accepted catalog revision is invalid".into()),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(0),
             Err(error) => Err(error.to_string()),
+        }?;
+        let digest = match fs::read_to_string(self.state_root.join("accepted-digest")) {
+            Ok(value) => {
+                let value = value.trim();
+                if value.len() != 64
+                    || !value
+                        .bytes()
+                        .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+                {
+                    return Err("accepted catalog digest is invalid".into());
+                }
+                Some(value.to_owned())
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+            Err(error) => return Err(error.to_string()),
+        };
+        Ok(AcceptedCatalogState { revision, digest })
+    }
+}
+
+fn ensure_digest_continuity(
+    accepted: &AcceptedCatalogState,
+    revision: u64,
+    digest: &str,
+) -> Result<(), String> {
+    if revision == accepted.revision {
+        if let Some(accepted_digest) = &accepted.digest {
+            if accepted_digest != digest {
+                return Err(format!(
+                    "catalog revision {revision} does not match its previously accepted digest"
+                ));
+            }
         }
     }
+    Ok(())
 }
 
 fn run_curl(url: &str, output: &Path, timeout_seconds: u64) -> Result<(), String> {
@@ -253,7 +321,10 @@ fn atomic_write(path: &Path, bytes: &[u8], mode: u32) -> Result<(), String> {
     file.sync_all().map_err(|error| error.to_string())?;
     fs::set_permissions(&temporary, fs::Permissions::from_mode(mode))
         .map_err(|error| error.to_string())?;
-    fs::rename(&temporary, path).map_err(|error| error.to_string())
+    fs::rename(&temporary, path).map_err(|error| error.to_string())?;
+    fs::File::open(parent)
+        .and_then(|directory| directory.sync_all())
+        .map_err(|error| error.to_string())
 }
 
 fn env_path(key: &str, fallback: &str) -> PathBuf {
@@ -292,6 +363,98 @@ mod tests {
                 .unwrap()
                 .trim(),
             expected_revision
+        );
+        let catalog_bytes =
+            fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../catalog/catalog-v1.json"))
+                .unwrap();
+        assert_eq!(
+            fs::read_to_string(root.path().join("state/accepted-digest"))
+                .unwrap()
+                .trim(),
+            format!("{:x}", Sha256::digest(catalog_bytes))
+        );
+    }
+
+    #[test]
+    fn same_revision_requires_the_previously_accepted_digest() {
+        let accepted = AcceptedCatalogState {
+            revision: 17,
+            digest: Some("a".repeat(64)),
+        };
+        assert!(ensure_digest_continuity(&accepted, 17, &"a".repeat(64)).is_ok());
+        assert_eq!(
+            ensure_digest_continuity(&accepted, 17, &"b".repeat(64)).unwrap_err(),
+            "catalog revision 17 does not match its previously accepted digest"
+        );
+        assert!(ensure_digest_continuity(&accepted, 18, &"b".repeat(64)).is_ok());
+    }
+
+    #[test]
+    fn repository_rejects_changed_bytes_at_the_accepted_revision() {
+        let root = tempfile::tempdir().unwrap();
+        let repository = CatalogRepository {
+            cache_root: root.path().join("cache"),
+            state_root: root.path().join("state"),
+        };
+        fs::create_dir_all(&repository.state_root).unwrap();
+        let catalog_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../catalog");
+        let catalog_bytes = fs::read(catalog_root.join("catalog-v1.json")).unwrap();
+        let catalog: CatalogV1 = serde_json::from_slice(&catalog_bytes).unwrap();
+        fs::write(
+            repository.state_root.join("accepted-revision"),
+            format!("{}\n", catalog.revision),
+        )
+        .unwrap();
+        fs::write(
+            repository.state_root.join("accepted-digest"),
+            format!("{}\n", "0".repeat(64)),
+        )
+        .unwrap();
+        let error = repository
+            .verify_and_publish(
+                &catalog_bytes,
+                &fs::read(catalog_root.join("catalog-v1.sig.json")).unwrap(),
+            )
+            .unwrap_err();
+        assert_eq!(
+            error,
+            format!(
+                "catalog revision {} does not match its previously accepted digest",
+                catalog.revision
+            )
+        );
+        assert!(!repository.cache_root.join("catalog-v1.json").exists());
+    }
+
+    #[test]
+    fn legacy_revision_without_digest_is_accepted_and_backfilled() {
+        let root = tempfile::tempdir().unwrap();
+        let repository = CatalogRepository {
+            cache_root: root.path().join("cache"),
+            state_root: root.path().join("state"),
+        };
+        fs::create_dir_all(&repository.state_root).unwrap();
+        fs::write(repository.state_root.join("accepted-revision"), "17\n").unwrap();
+
+        let accepted = repository.accepted_state().unwrap();
+        assert_eq!(
+            accepted,
+            AcceptedCatalogState {
+                revision: 17,
+                digest: None
+            }
+        );
+        assert!(ensure_digest_continuity(&accepted, 17, &"c".repeat(64)).is_ok());
+
+        repository
+            .publish_cache(b"catalog", b"signature", 17, &"c".repeat(64))
+            .unwrap();
+        assert_eq!(
+            repository.accepted_state().unwrap(),
+            AcceptedCatalogState {
+                revision: 17,
+                digest: Some("c".repeat(64))
+            }
         );
     }
 }
