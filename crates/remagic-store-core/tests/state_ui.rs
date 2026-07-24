@@ -25,6 +25,8 @@ fn reconciliation_distinguishes_update_configuration_and_installed() {
     let (catalog, device) = fixture();
     let magicpaper = AppIdV1::new("magicpaper").unwrap();
     let koreader = AppIdV1::new("koreader").unwrap();
+    let current_magicpaper = catalog.application(&magicpaper).unwrap().version.clone();
+    let current_koreader = catalog.application(&koreader).unwrap().version.clone();
 
     let update_state = StoreStateV1::reconcile(
         &catalog,
@@ -57,7 +59,7 @@ fn reconciliation_distinguishes_update_configuration_and_installed() {
         &device,
         &[InstalledAppV1 {
             id: koreader.clone(),
-            version: Version::parse("2026.3.0-remagic.9").unwrap(),
+            version: current_koreader,
             configuration: ConfigurationStateV1::NotRequired,
         }],
     )
@@ -72,7 +74,7 @@ fn reconciliation_distinguishes_update_configuration_and_installed() {
         &device,
         &[InstalledAppV1 {
             id: magicpaper.clone(),
-            version: Version::parse("0.8.1").unwrap(),
+            version: current_magicpaper,
             configuration: ConfigurationStateV1::Required,
         }],
     )
