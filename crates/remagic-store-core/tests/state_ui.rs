@@ -57,7 +57,7 @@ fn reconciliation_distinguishes_update_configuration_and_installed() {
         &device,
         &[InstalledAppV1 {
             id: koreader.clone(),
-            version: Version::parse("2026.3.0-remagic.8").unwrap(),
+            version: Version::parse("2026.3.0-remagic.9").unwrap(),
             configuration: ConfigurationStateV1::NotRequired,
         }],
     )
@@ -72,7 +72,7 @@ fn reconciliation_distinguishes_update_configuration_and_installed() {
         &device,
         &[InstalledAppV1 {
             id: magicpaper.clone(),
-            version: Version::parse("0.8.0").unwrap(),
+            version: Version::parse("0.8.1").unwrap(),
             configuration: ConfigurationStateV1::Required,
         }],
     )

@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 14,
-  "generated_at_unix": 1784861035,
-  "expires_at_unix": 1816397035,
+  "revision": 15,
+  "generated_at_unix": 1784882066,
+  "expires_at_unix": 1816418066,
   "publisher": {
     "id": "remagic",
     "name": "ReMagic",
@@ -15,7 +15,7 @@
       "package": "magicpaper",
       "name": "MagicPaper",
       "summary": "手写 AI 魔法纸",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "repository": "https://github.com/aporicho/magicpaper",
       "supported_devices": ["paper_pro", "paper_pro_move"],
       "supported_os": [],
@@ -36,9 +36,9 @@
       "artifacts": [
         {
           "target": "universal_aarch64",
-          "url": "https://github.com/aporicho/magicpaper/releases/download/v0.8.0/magicpaper-0.8.0-universal_aarch64.tar.gz",
-          "sha256": "cd04388f2ec16f23049b222973a32e796528e7f6d19e0b7340dc658252c0ee51",
-          "size_bytes": 43322844
+          "url": "https://github.com/aporicho/magicpaper/releases/download/v0.8.1/magicpaper-0.8.1-universal_aarch64.tar.gz",
+          "sha256": "d3aa50bc941a7452e96e2b5e22ff1457e900d1ec809eeb308e492b6e1d24d229",
+          "size_bytes": 43326812
         }
       ]
     },
@@ -47,7 +47,7 @@
       "package": "koreader-for-remagic",
       "name": "KOReader",
       "summary": "为 ReMagic 适配的独立电子书阅读器",
-      "version": "2026.3.0-remagic.8",
+      "version": "2026.3.0-remagic.9",
       "repository": "https://github.com/aporicho/koreader-for-remagic",
       "supported_devices": ["paper_pro", "paper_pro_move"],
       "supported_os": [],
@@ -66,9 +66,9 @@
       "artifacts": [
         {
           "target": "universal_aarch64",
-          "url": "https://github.com/aporicho/koreader-for-remagic/releases/download/v2026.3.0-remagic.8/koreader-2026.3.0-remagic.8-universal-aarch64.tar.gz",
-          "sha256": "6ac2d276e4d2241a81a6cb6b98ec0523d7f4b25b7882895371360771f9ae59f8",
-          "size_bytes": 62928963
+          "url": "https://github.com/aporicho/koreader-for-remagic/releases/download/v2026.3.0-remagic.9/koreader-2026.3.0-remagic.9-universal-aarch64.tar.gz",
+          "sha256": "73bf574eca8140b623bfe76feb4d8b9c34e4597d18cdec3e88eca6b9260d267d",
+          "size_bytes": 62932297
         }
       ]
     },
@@ -77,7 +77,7 @@
       "package": "remagic-upload",
       "name": "文件传输",
       "summary": "浏览器上传，并在两台 ReMagic 设备间同步书籍、壁纸和阅读进度",
-      "version": "0.2.4",
+      "version": "0.2.6",
       "repository": "https://github.com/aporicho/remagic-upload",
       "supported_devices": ["paper_pro", "paper_pro_move"],
       "supported_os": [],
@@ -99,9 +99,9 @@
       "artifacts": [
         {
           "target": "universal_aarch64",
-          "url": "https://github.com/aporicho/remagic-upload/releases/download/v0.2.4/remagic-upload-0.2.4-universal_aarch64.tar.gz",
-          "sha256": "210e5b02b04c0b37bfc7965aa3729e5a580a0972402b8b0df65e73a4eae0091c",
-          "size_bytes": 1656117
+          "url": "https://github.com/aporicho/remagic-upload/releases/download/v0.2.6/remagic-upload-0.2.6-universal_aarch64.tar.gz",
+          "sha256": "033ed31928c9284fc11614567f4d9765749d5f02640cb3ab747eba1d7fe8f20f",
+          "size_bytes": 1665571
         }
       ]
     }
