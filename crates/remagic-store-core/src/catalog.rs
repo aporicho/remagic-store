@@ -197,15 +197,6 @@ impl CatalogV1 {
 
         let mut ids = BTreeSet::new();
         for application in &self.applications {
-            let expected_package = FIRST_PARTY_PACKAGES
-                .iter()
-                .find_map(|(id, package)| (*id == application.id.as_str()).then_some(*package))
-                .ok_or(CatalogError::FirstPartyPolicy)?;
-            if application.package != expected_package {
-                return Err(CatalogError::FirstPartyPackagePolicy(
-                    application.id.to_string(),
-                ));
-            }
             if !ids.insert(application.id.clone()) {
                 return Err(CatalogError::DuplicateApp(application.id.to_string()));
             }
@@ -221,8 +212,8 @@ impl CatalogV1 {
             .iter()
             .map(|application| application.id.as_str())
             .collect();
-        let expected: BTreeSet<_> = FIRST_PARTY_APP_IDS.into_iter().collect();
-        if actual != expected {
+        let required: BTreeSet<_> = FIRST_PARTY_APP_IDS.into_iter().collect();
+        if !required.is_subset(&actual) {
             return Err(CatalogError::FirstPartyPolicy);
         }
         if self.publisher.id != "remagic" {
@@ -232,6 +223,16 @@ impl CatalogV1 {
             .into_iter()
             .collect();
         for application in &self.applications {
+            if let Some(expected_package) = FIRST_PARTY_PACKAGES
+                .iter()
+                .find_map(|(id, package)| (*id == application.id.as_str()).then_some(*package))
+            {
+                if application.package != expected_package {
+                    return Err(CatalogError::FirstPartyPackagePolicy(
+                        application.id.to_string(),
+                    ));
+                }
+            }
             let devices: BTreeSet<_> = application.supported_devices.iter().copied().collect();
             if devices != required_devices {
                 return Err(CatalogError::FirstPartyDevicePolicy(
@@ -263,6 +264,9 @@ fn validate_publisher(publisher: &CatalogPublisherV1) -> Result<(), CatalogError
 }
 
 fn validate_application(application: &CatalogAppV1) -> Result<(), CatalogError> {
+    if application.id.as_str() == "remagic-store" {
+        return Err(CatalogError::SystemAppInCatalog);
+    }
     if !valid_identifier(&application.package) {
         return Err(CatalogError::InvalidPackageName(application.id.to_string()));
     }
@@ -372,8 +376,10 @@ pub enum CatalogError {
     InvalidPublisher,
     #[error("first-party catalog must be published by remagic")]
     FirstPartyPublisher,
-    #[error("first-party catalog v1 must contain only MagicPaper and KOReader")]
+    #[error("first-party catalog v1 must contain the required first-party user apps")]
     FirstPartyPolicy,
+    #[error("system applications must not be listed in the app catalog")]
+    SystemAppInCatalog,
     #[error("first-party application must support Paper Pro and Paper Pro Move: {0}")]
     FirstPartyDevicePolicy(String),
     #[error("first-party application must keep data on ordinary uninstall: {0}")]

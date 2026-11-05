@@ -97,6 +97,11 @@ pub(crate) fn run(command: Command) -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Command::Uninstall { app_id, purge } => {
+            let catalog = CatalogRepository::from_environment().load()?;
+            let parsed = AppIdV1::new(app_id.clone())?;
+            catalog
+                .application(&parsed)
+                .ok_or_else(|| format!("application is not in the signed catalog: {app_id}"))?;
             println!("{}", control::uninstall(&app_id, purge)?);
             Ok(())
         }

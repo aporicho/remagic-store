@@ -1,6 +1,6 @@
 use remagic_store_core::{
-    AppIdV1, CompatibilityReportV1, DeviceContextV1, DeviceKindV1, SignatureError, TrustedKeysV1,
-    VerifiedCatalogV1, FIRST_PARTY_APP_IDS,
+    AppIdV1, CatalogError, CompatibilityReportV1, DeviceContextV1, DeviceKindV1, SignatureError,
+    TrustedKeysV1, VerifiedCatalogV1, FIRST_PARTY_APP_IDS, STORE_APP_ID,
 };
 
 const CATALOG: &[u8] = include_bytes!("../../../catalog/catalog-v1.json");
@@ -13,7 +13,7 @@ fn verified() -> VerifiedCatalogV1 {
 }
 
 #[test]
-fn signed_fixture_contains_exactly_the_first_party_apps() {
+fn signed_fixture_contains_the_required_first_party_apps() {
     let verified = verified();
     assert_eq!(verified.catalog.revision, 18);
     let ids: Vec<_> = verified
@@ -22,7 +22,9 @@ fn signed_fixture_contains_exactly_the_first_party_apps() {
         .iter()
         .map(|application| application.id.as_str())
         .collect();
-    assert_eq!(ids, FIRST_PARTY_APP_IDS);
+    assert!(FIRST_PARTY_APP_IDS
+        .iter()
+        .all(|required| ids.contains(required)));
     let koreader = verified
         .catalog
         .applications
@@ -49,6 +51,33 @@ fn signed_fixture_contains_exactly_the_first_party_apps() {
     assert_eq!(upload.package, "remagic-upload");
     assert_eq!(upload.required_remagic_api, 5);
     assert_eq!(verified.key_id, "remagic-store-2026-01");
+}
+
+#[test]
+fn first_party_catalog_may_add_more_user_apps() {
+    let mut catalog = verified().catalog;
+    let mut extra = catalog
+        .applications
+        .iter()
+        .find(|application| application.id.as_str() == "upload")
+        .unwrap()
+        .clone();
+    extra.id = AppIdV1::new("notes").unwrap();
+    extra.package = "notes".into();
+    extra.name = "Notes".into();
+    extra.summary = "更多平级应用".into();
+    catalog.applications.push(extra);
+
+    assert!(catalog.validate().is_ok());
+    assert!(catalog.validate_first_party_v1().is_ok());
+}
+
+#[test]
+fn system_store_is_not_a_catalog_application() {
+    let mut catalog = verified().catalog;
+    catalog.applications[0].id = AppIdV1::new(STORE_APP_ID).unwrap();
+
+    assert_eq!(catalog.validate(), Err(CatalogError::SystemAppInCatalog));
 }
 
 #[test]
